@@ -1,0 +1,258 @@
+/* ==========================================================================
+   Jade Tablet Catoptric — Stylesheet
+   ========================================================================== */
+
+:root {
+  --bg-deep: #07100e;
+  --bg-chamber: #0d1d19;
+  --jade-dark: #133129;
+  --jade-mid: #1f6f58;
+  --jade-bright: #3ce0a8;
+  --jade-glow: rgba(60, 224, 168, 0.32);
+  --gold-accent: #e5c16c;
+  --text-main: #e8f5ef;
+  --text-muted: #98bfb1;
+  --border-subtle: rgba(126, 242, 194, 0.24);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: radial-gradient(circle at center, #112620 0%, var(--bg-deep) 78%);
+  color: var(--text-main);
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  user-select: none;
+}
+
+#game-wrapper {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+#game-container {
+  position: relative;
+  width: min(960px, 100vw - 32px);
+  aspect-ratio: 16 / 10;
+  max-height: calc(100vh - 32px);
+  border-radius: 14px;
+  overflow: hidden;
+  background-color: var(--bg-chamber);
+  border: 2px solid var(--border-subtle);
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.7),
+    0 0 36px rgba(31, 111, 88, 0.25);
+}
+
+#game-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* HUD Bar */
+#hud {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 44px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(180deg, rgba(7, 16, 14, 0.88) 0%, rgba(7, 16, 14, 0.45) 100%);
+  border-bottom: 1px solid rgba(126, 242, 194, 0.16);
+  font-size: 0.9rem;
+  z-index: 5;
+}
+
+.hud-title {
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--gold-accent);
+}
+
+.hud-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.hud-stat {
+  color: var(--text-muted);
+}
+
+.hud-stat strong {
+  color: var(--text-main);
+  font-weight: 600;
+}
+
+/* Overlays */
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(5, 13, 11, 0.72);
+  backdrop-filter: blur(4px);
+  z-index: 10;
+}
+
+.overlay-card {
+  width: min(540px, 92%);
+  padding: 32px 36px;
+  border-radius: 14px;
+  background: linear-gradient(160deg, rgba(19, 49, 41, 0.95) 0%, rgba(9, 24, 20, 0.97) 100%);
+  border: 1px solid rgba(126, 242, 194, 0.3);
+  box-shadow:
+    0 16px 40px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  text-align: center;
+}
+
+.overlay-card-compact {
+  width: min(400px, 88%);
+}
+
+.eyebrow {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--jade-bright);
+  margin-bottom: 8px;
+}
+
+.game-title {
+  font-size: clamp(1.75rem, 3.4vw, 2.35rem);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--gold-accent);
+  text-shadow: 0 2px 14px rgba(229, 193, 108, 0.25);
+  margin-bottom: 10px;
+}
+
+.overlay-heading {
+  font-size: 1.6rem;
+  color: var(--gold-accent);
+  margin-bottom: 8px;
+}
+
+.tagline {
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+  margin-bottom: 22px;
+}
+
+.instructions-box {
+  text-align: left;
+  padding: 16px 20px;
+  margin-bottom: 24px;
+  border-radius: 10px;
+  background: rgba(7, 16, 14, 0.6);
+  border: 1px solid rgba(126, 242, 194, 0.16);
+}
+
+.instructions-box h2 {
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--jade-bright);
+  margin-bottom: 10px;
+}
+
+.instructions-box ul {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: var(--text-main);
+}
+
+.instructions-box li::before {
+  content: "◆ ";
+  color: var(--gold-accent);
+  font-size: 0.75rem;
+  margin-right: 4px;
+}
+
+/* Buttons */
+.button-row {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+.btn {
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: 600;
+  transition: transform 0.12s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn-primary {
+  padding: 12px 30px;
+  font-size: 1rem;
+  color: #062118;
+  background: linear-gradient(135deg, #5ef2be 0%, #2ab888 100%);
+  box-shadow: 0 6px 20px var(--jade-glow);
+}
+
+.btn-primary:hover {
+  background: linear-gradient(135deg, #7ef7cc 0%, #38ca98 100%);
+  box-shadow: 0 8px 24px rgba(60, 224, 168, 0.45);
+}
+
+.btn-secondary {
+  padding: 12px 22px;
+  font-size: 0.95rem;
+  color: var(--text-main);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--border-subtle);
+}
+
+.btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.btn-small {
+  padding: 5px 12px;
+  font-size: 0.8rem;
+  color: var(--text-main);
+  background: rgba(60, 224, 168, 0.15);
+  border: 1px solid rgba(60, 224, 168, 0.35);
+}
+
+.btn-small:hover {
+  background: rgba(60, 224, 168, 0.25);
+}
+
+.hidden {
+  display: none !important;
+}
+
