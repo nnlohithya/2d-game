@@ -199,6 +199,14 @@ body {
   color: var(--jade-bright);
 }
 
+.eyebrow-danger {
+  color: #ff9e75;
+}
+
+.fail-heading {
+  color: #ff9e75;
+}
+
 /* Buttons */
 .button-row {
   display: flex;

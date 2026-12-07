@@ -20,7 +20,7 @@
                 </div>
                 <div class="hud-right">
                     <span class="hud-stat">Level: <strong id="hud-level">1</strong></span>
-                    <span class="hud-stat">Receivers: <strong id="hud-receivers">0 / 2</strong></span>
+                    <span class="hud-stat">Receivers: <strong id="hud-receivers">0 / 1</strong></span>
                     <span class="hud-stat">Score: <strong id="hud-score">0</strong></span>
                     <span class="hud-stat">Pos: <strong id="hud-pos">260, 516</strong></span>
                     <span class="hud-stat">State: <strong id="hud-state">PLAYING</strong></span>
@@ -33,23 +33,28 @@
                 <div class="overlay-card">
                     <p class="eyebrow">2D Catoptric Light Puzzle</p>
                     <h1 class="game-title">Jade Tablet Catoptric</h1>
-                    <p class="tagline">Align ancient jade mirrors and direct the sacred beam across the tablet.</p>
+                    <p class="tagline">Align ancient jade mirrors and direct the sacred beam across the terrace.</p>
 
                     <div class="instructions-box">
                         <h2>Instructions</h2>
                         <ul>
                             <li>Move with <strong>Arrow Keys</strong> or <strong>WASD</strong> (<strong>W / Up /
                                     Space</strong> to jump, <strong>S / Down</strong> to drop).</li>
-                            <li>Stand near mirror <strong>M1</strong> or <strong>M2</strong> and hold <strong>Q /
-                                    E</strong> (or <strong>Z /
-                                    C</strong>) to rotate it (hold <strong>Shift</strong> for fine aim).</li>
-                            <li>Reflect sunlight through <strong>M1 → M2</strong> onto the <strong>Solar Receiver
-                                    (R1)</strong> to complete Level 1.</li>
+                            <li>Stand near mirror nodes and hold <strong>Q / E</strong> (or <strong>Z / C</strong>) to
+                                rotate them (hold <strong>Shift</strong> for fine aim).</li>
+                            <li>Reflect sunlight onto all required <strong>Solar Receivers</strong> to complete each
+                                level.</li>
+                            <li>In <strong>Level 2</strong>, evade the 3-second <strong>Trailing Shadow</strong> and
+                                <strong>Cracking Stone Counterweights</strong>!
+                            </li>
                             <li>Press <strong>R</strong> to reset the level, or <strong>P / Esc</strong> to pause.</li>
                         </ul>
                     </div>
 
-                    <button id="start-btn" class="btn btn-primary" type="button">Start Game</button>
+                    <div class="button-row">
+                        <button id="start-btn" class="btn btn-primary" type="button">Start Level 1</button>
+                        <button id="start-l2-btn" class="btn btn-secondary" type="button">Play Level 2</button>
+                    </div>
                 </div>
             </section>
 
@@ -68,13 +73,13 @@
             <!-- Level Complete Overlay -->
             <section id="win-screen" class="overlay hidden">
                 <div class="overlay-card">
-                    <p class="eyebrow">Level 1 Complete</p>
-                    <h2 class="game-title">Solar Receiver Activated!</h2>
+                    <p class="eyebrow" id="win-eyebrow">Level 1 Complete</p>
+                    <h2 class="game-title" id="win-heading">Solar Receiver Activated!</h2>
                     <p class="tagline" id="win-message">The sacred sunlight reflects cleanly through M1 → M2 and awakens
                     the Solar Receiver.</p>
 
                     <div class="instructions-box win-stats-box">
-                        <h2>Level 1 Summary</h2>
+                        <h2 id="win-summary-title">Level Summary</h2>
                         <ul>
                             <li>Beam Path: <strong id="win-path">Sun → M1 → M2 → R1</strong></li>
                             <li>Completion Time: <strong id="win-time">0.0s</strong></li>
@@ -83,8 +88,22 @@
                     </div>
 
                     <div class="button-row">
-                        <button id="replay-btn" class="btn btn-primary" type="button">Replay Level 1</button>
+                        <button id="next-level-btn" class="btn btn-primary" type="button">Next: Level 2</button>
+                        <button id="replay-btn" class="btn btn-secondary" type="button">Replay Level</button>
                         <button id="win-menu-btn" class="btn btn-secondary" type="button">Main Menu</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Hazard Failure Overlay -->
+            <section id="fail-screen" class="overlay hidden">
+                <div class="overlay-card overlay-card-compact">
+                    <p class="eyebrow eyebrow-danger">Chamber Hazard</p>
+                    <h2 class="overlay-heading fail-heading">Alignment Broken</h2>
+                    <p class="tagline" id="fail-reason">Caught by the terrace hazard.</p>
+                    <div class="button-row">
+                        <button id="retry-btn" class="btn btn-primary" type="button">Retry Level</button>
+                        <button id="fail-menu-btn" class="btn btn-secondary" type="button">Main Menu</button>
                     </div>
                 </div>
             </section>
