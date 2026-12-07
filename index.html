@@ -1,64 +1,68 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Jade Tablet Catoptric</title>
-  <link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jade Tablet Catoptric</title>
+    <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
-  <main id="game-wrapper">
-    <div id="game-container">
-      <canvas id="game-canvas" width="960" height="600" aria-label="Jade Tablet Catoptric Game Canvas"></canvas>
+    <main id="game-wrapper">
+        <div id="game-container">
+            <canvas id="game-canvas" width="960" height="600" aria-label="Jade Tablet Catoptric Game Canvas"></canvas>
 
-      <!-- Active HUD (visible while playing/paused) -->
-      <header id="hud" class="hidden" aria-live="polite">
-        <div class="hud-left">
-          <span class="hud-title">Jade Tablet Catoptric</span>
+            <!-- Active HUD (visible while playing/paused) -->
+            <header id="hud" class="hidden" aria-live="polite">
+                <div class="hud-left">
+                    <span class="hud-title">Jade Tablet Catoptric</span>
+                </div>
+                <div class="hud-right">
+                    <span class="hud-stat">Level: <strong id="hud-level">1</strong></span>
+                    <span class="hud-stat">Score: <strong id="hud-score">0</strong></span>
+                    <span class="hud-stat">Pos: <strong id="hud-pos">260, 516</strong></span>
+                    <span class="hud-stat">State: <strong id="hud-state">PLAYING</strong></span>
+                    <button id="pause-btn" class="btn btn-small" type="button">Pause</button>
+                </div>
+            </header>
+
+            <!-- Start Screen Overlay -->
+            <section id="start-screen" class="overlay">
+                <div class="overlay-card">
+                    <p class="eyebrow">2D Catoptric Light Puzzle</p>
+                    <h1 class="game-title">Jade Tablet Catoptric</h1>
+                    <p class="tagline">Align ancient jade mirrors and direct the sacred beam across the tablet.</p>
+
+                    <div class="instructions-box">
+                        <h2>Instructions</h2>
+                        <ul>
+                            <li>Move with <strong>Arrow Keys</strong> or <strong>WASD</strong> (<strong>W / Up /
+                                    Space</strong> to jump, <strong>S / Down</strong> to drop).</li>
+                            <li>Traverse the jade stone platforms to reach parabolic mirrors and solar receivers.</li>
+                            <li>Press <strong>P</strong> or <strong>Esc</strong> to pause or resume at any time.</li>
+                        </ul>
+                    </div>
+
+                    <button id="start-btn" class="btn btn-primary" type="button">Start Game</button>
+                </div>
+            </section>
+
+            <!-- Pause Overlay -->
+            <section id="pause-screen" class="overlay hidden">
+                <div class="overlay-card overlay-card-compact">
+                    <h2 class="overlay-heading">Game Paused</h2>
+                    <p class="tagline">Take a moment to study the jade tablet.</p>
+                    <div class="button-row">
+                        <button id="resume-btn" class="btn btn-primary" type="button">Resume</button>
+                        <button id="menu-btn" class="btn btn-secondary" type="button">Main Menu</button>
+                    </div>
+                </div>
+            </section>
         </div>
-        <div class="hud-right">
-          <span class="hud-stat">Level: <strong id="hud-level">1</strong></span>
-          <span class="hud-stat">Score: <strong id="hud-score">0</strong></span>
-          <span class="hud-stat">State: <strong id="hud-state">PLAYING</strong></span>
-          <button id="pause-btn" class="btn btn-small" type="button">Pause</button>
-        </div>
-      </header>
+    </main>
 
-      <!-- Start Screen Overlay -->
-      <section id="start-screen" class="overlay">
-        <div class="overlay-card">
-          <p class="eyebrow">2D Catoptric Light Puzzle</p>
-          <h1 class="game-title">Jade Tablet Catoptric</h1>
-          <p class="tagline">Align ancient jade mirrors and direct the sacred beam across the tablet.</p>
-
-          <div class="instructions-box">
-            <h2>Instructions</h2>
-            <ul>
-              <li>Press <strong>Start Game</strong> (or <strong>Enter</strong>) to begin.</li>
-              <li>Guide light beams across the jade chamber using catoptric mirrors.</li>
-              <li>Press <strong>P</strong> or <strong>Esc</strong> to pause or resume at any time.</li>
-            </ul>
-          </div>
-
-          <button id="start-btn" class="btn btn-primary" type="button">Start Game</button>
-        </div>
-      </section>
-
-      <!-- Pause Overlay -->
-      <section id="pause-screen" class="overlay hidden">
-        <div class="overlay-card overlay-card-compact">
-          <h2 class="overlay-heading">Game Paused</h2>
-          <p class="tagline">Take a moment to study the jade tablet.</p>
-          <div class="button-row">
-            <button id="resume-btn" class="btn btn-primary" type="button">Resume</button>
-            <button id="menu-btn" class="btn btn-secondary" type="button">Main Menu</button>
-          </div>
-        </div>
-      </section>
-    </div>
-  </main>
-
-  <script src="game.js"></script>
+    <script src="game.js"></script>
 </body>
-</html>
 
+</html>
