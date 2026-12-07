@@ -7,6 +7,7 @@
    Phase 5: Solar Receivers, Activation, Glow FX & Puzzle Completion
    Phase 6: Complete Introductory Level (Level 1)
    Phase 7: Complete Advanced Level (Level 2 — Multi-Node, Shadow & Counterweights)
+   Phase 8: Complete Game State System, Separate Level Configs & Transitions
    ========================================================================== */
 
 (() => {
@@ -95,8 +96,8 @@
         mirrorSurface: "#d9fff5"
     });
 
-    // Level definitions — Level 1 is introductory; Level 2 enables multi-mirror, shadow & counterweights
-    const LEVEL_DEFINITIONS = Object.freeze({
+    // Separate Level 1 and Level 2 configurations
+    const LEVEL_CONFIGS = Object.freeze({
         1: {
             levelNumber: 1,
             title: "Imperial Sun Terrace",
@@ -221,14 +222,62 @@
     const failReasonEl = document.getElementById("fail-reason");
 
     // --------------------------------------------------------------------------
-    // Game State & Scene Data
+    // Complete Game State System
     // --------------------------------------------------------------------------
     const gameState = {
         mode: GAME_STATES.MENU,
+        currentLevel: 1,
         level: 1,
         score: 0,
         elapsedTime: 0,
         pulsePhase: 0,
+
+        // Custom Phase 8 state variables
+        playerPosition: { x: 260, y: TERRACE_FLOOR_Y, prevX: 260, prevY: TERRACE_FLOOR_Y },
+        playerMovement: {
+            vx: 0,
+            vy: 0,
+            facing: 1,
+            isGrounded: true,
+            moveDirection: 0,
+            isMoving: false,
+            standingPlatformId: "terrace-floor"
+        },
+        mirrorAngles: {},
+        sunlightDirection: {
+            originX: 132,
+            originY: 112,
+            dirX: 0,
+            dirY: 1,
+            angleRad: Math.PI / 2,
+            segmentCount: 0
+        },
+        receiverStatus: {},
+        shadowPosition: {
+            enabled: false,
+            active: false,
+            x: 220,
+            y: TERRACE_FLOOR_Y,
+            facing: 1,
+            delaySeconds: HAZARD_CONFIG.shadowDelaySeconds,
+            trailLength: 0
+        },
+        stoneObstacleStatus: {
+            enabled: false,
+            obstacles: []
+        },
+        gameCompletion: {
+            levelCompleted: false,
+            allLevelsCompleted: false,
+            completedLevels: { 1: false, 2: false },
+            completionTime: 0
+        },
+        collisions: {
+            spriteHits: [],
+            shadowCollision: false,
+            stoneCollision: false
+        },
+
         puzzleCompleted: false,
         completionTimer: 0,
         completedPath: "Sun → M1 → M2 → R1",
@@ -269,7 +318,7 @@
     let scene = createLevelScene(1);
 
     function createPlayerState(levelNumber = 1) {
-        const def = LEVEL_DEFINITIONS[levelNumber] || LEVEL_DEFINITIONS[1];
+        const def = LEVEL_CONFIGS[levelNumber] || LEVEL_CONFIGS[1];
         const start = def.playerStart;
         return {
             x: start.x,
@@ -301,7 +350,7 @@
     }
 
     function resetShadowHazard(levelNumber) {
-        const def = LEVEL_DEFINITIONS[levelNumber] || LEVEL_DEFINITIONS[1];
+        const def = LEVEL_CONFIGS[levelNumber] || LEVEL_CONFIGS[1];
         shadowHazard.active = false;
         shadowHazard.x = def.playerStart.x;
         shadowHazard.y = def.playerStart.y;
@@ -312,7 +361,7 @@
     }
 
     function createLevelScene(levelNumber) {
-        const def = LEVEL_DEFINITIONS[levelNumber] || LEVEL_DEFINITIONS[1];
+        const def = LEVEL_CONFIGS[levelNumber] || LEVEL_CONFIGS[1];
 
         const sun = { ...def.sun };
         const platforms = def.platforms.map((p) => ({ ...p }));
@@ -411,24 +460,24 @@
         canvas.width = CANVAS_WIDTH;
         canvas.height = CANVAS_HEIGHT;
 
-        startBtn.addEventListener("click", () => startLevel(1));
+        startBtn.addEventListener("click", () => transitionToLevel(1));
         if (startL2Btn) {
-            startL2Btn.addEventListener("click", () => startLevel(2));
+            startL2Btn.addEventListener("click", () => transitionToLevel(2));
         }
         pauseBtn.addEventListener("click", togglePause);
         resumeBtn.addEventListener("click", resumeGame);
         menuBtn.addEventListener("click", returnToMenu);
         if (nextLevelBtn) {
-            nextLevelBtn.addEventListener("click", () => startLevel(2));
+            nextLevelBtn.addEventListener("click", () => transitionToLevel(2));
         }
         if (replayBtn) {
-            replayBtn.addEventListener("click", () => startLevel(gameState.level));
+            replayBtn.addEventListener("click", () => transitionToLevel(gameState.currentLevel));
         }
         if (winMenuBtn) {
             winMenuBtn.addEventListener("click", returnToMenu);
         }
         if (retryBtn) {
-            retryBtn.addEventListener("click", () => startLevel(gameState.level));
+            retryBtn.addEventListener("click", () => transitionToLevel(gameState.currentLevel));
         }
         if (failMenuBtn) {
             failMenuBtn.addEventListener("click", returnToMenu);
@@ -439,6 +488,7 @@
         window.addEventListener("blur", clearInputs);
 
         traceSolarRays();
+        syncGameStateSnapshot();
         syncUI();
         startLoop();
     }
@@ -464,21 +514,21 @@
 
         if (key === "Enter") {
             if (gameState.mode === GAME_STATES.MENU) {
-                startLevel(1);
+                transitionToLevel(1);
                 return;
             }
             if (gameState.mode === GAME_STATES.COMPLETED) {
-                startLevel(gameState.level === 1 ? 2 : 1);
+                transitionToLevel(gameState.currentLevel === 1 ? 2 : 1);
                 return;
             }
             if (gameState.mode === GAME_STATES.FAILED) {
-                startLevel(gameState.level);
+                transitionToLevel(gameState.currentLevel);
                 return;
             }
         }
 
         if ((key === "r" || key === "R") && (gameState.mode === GAME_STATES.PLAYING || gameState.mode === GAME_STATES.FAILED)) {
-            startLevel(gameState.level);
+            transitionToLevel(gameState.currentLevel);
             return;
         }
 
@@ -546,19 +596,26 @@
         syncUI();
     }
 
-    function startLevel(levelNumber) {
-        const targetLevel = LEVEL_DEFINITIONS[levelNumber] ? levelNumber : 1;
+    function transitionToLevel(levelNumber) {
+        const targetLevel = LEVEL_CONFIGS[levelNumber] ? levelNumber : 1;
         const preserveScore = targetLevel > 1 && gameState.mode === GAME_STATES.COMPLETED;
         gameState.level = targetLevel;
+        gameState.currentLevel = targetLevel;
         if (!preserveScore) {
             gameState.score = 0;
+            gameState.gameCompletion.completedLevels = { 1: false, 2: false };
+            gameState.gameCompletion.allLevelsCompleted = false;
         }
         gameState.elapsedTime = 0;
         gameState.puzzleCompleted = false;
+        gameState.gameCompletion.levelCompleted = false;
+        gameState.gameCompletion.completionTime = 0;
         gameState.completionTimer = 0;
         gameState.completedPath = "";
         gameState.hasRotatedMirror = false;
         gameState.failReason = "";
+        gameState.collisions.shadowCollision = false;
+        gameState.collisions.stoneCollision = false;
 
         clearInputs();
         scene = createLevelScene(targetLevel);
@@ -568,7 +625,98 @@
         stoneDust.length = 0;
 
         traceSolarRays();
+        syncGameStateSnapshot();
         setGameState(GAME_STATES.PLAYING);
+    }
+
+    function syncGameStateSnapshot() {
+        gameState.currentLevel = gameState.level;
+
+        // Player position & movement state
+        gameState.playerPosition.x = player.x;
+        gameState.playerPosition.y = player.y;
+        gameState.playerPosition.prevX = player.prevX;
+        gameState.playerPosition.prevY = player.prevY;
+
+        const moveDirection = (inputState.right ? 1 : 0) - (inputState.left ? 1 : 0);
+        gameState.playerMovement.vx = player.vx;
+        gameState.playerMovement.vy = player.vy;
+        gameState.playerMovement.facing = player.facing;
+        gameState.playerMovement.isGrounded = player.isGrounded;
+        gameState.playerMovement.moveDirection = moveDirection;
+        gameState.playerMovement.isMoving = Math.abs(player.vx) > 5 || Math.abs(player.vy) > 5;
+        gameState.playerMovement.standingPlatformId = player.standingPlatformId;
+
+        // Mirror angles
+        const angles = {};
+        for (const mirror of scene.mirrors) {
+            angles[mirror.id] = {
+                label: mirror.label,
+                radians: mirror.angle,
+                degrees: Math.round((mirror.angle * 180) / Math.PI),
+                isLit: mirror.isLit
+            };
+        }
+        gameState.mirrorAngles = angles;
+
+        // Sunlight direction
+        const firstSeg = lightRaySegments[0];
+        if (firstSeg) {
+            const dir = normalizeVector(firstSeg.x2 - firstSeg.x1, firstSeg.y2 - firstSeg.y1);
+            gameState.sunlightDirection.originX = scene.sun.x;
+            gameState.sunlightDirection.originY = scene.sun.y;
+            gameState.sunlightDirection.dirX = dir.x;
+            gameState.sunlightDirection.dirY = dir.y;
+            gameState.sunlightDirection.angleRad = Math.atan2(dir.y, dir.x);
+            gameState.sunlightDirection.segmentCount = lightRaySegments.length;
+        }
+
+        // Receiver status
+        const recStatus = {};
+        for (const rec of scene.receivers) {
+            recStatus[rec.id] = {
+                label: rec.label,
+                isTarget: rec.isTarget,
+                isLit: rec.isLit,
+                isActive: rec.isActive,
+                charge: rec.charge,
+                requiredBounces: rec.requiredBounces
+            };
+        }
+        gameState.receiverStatus = recStatus;
+
+        // Shadow position
+        gameState.shadowPosition.enabled = scene.mechanics.hasShadowHazard;
+        gameState.shadowPosition.active = shadowHazard.active;
+        gameState.shadowPosition.x = shadowHazard.x;
+        gameState.shadowPosition.y = shadowHazard.y;
+        gameState.shadowPosition.facing = shadowHazard.facing;
+        gameState.shadowPosition.trailLength = shadowHazard.trail.length;
+
+        // Stone obstacle status
+        gameState.stoneObstacleStatus.enabled = scene.mechanics.hasCounterweights;
+        gameState.stoneObstacleStatus.obstacles = scene.counterweights.map((cw) => ({
+            id: cw.id,
+            state: cw.state,
+            x: cw.x,
+            y: cw.y,
+            landingY: cw.landingY,
+            crackProgress: cw.crackProgress
+        }));
+
+        // Sprite collision snapshot
+        gameState.collisions.spriteHits = player.collidingObjects.slice();
+
+        // Game completion status
+        gameState.gameCompletion.levelCompleted = gameState.puzzleCompleted;
+        if (gameState.puzzleCompleted) {
+            gameState.gameCompletion.completedLevels[gameState.currentLevel] = true;
+            gameState.gameCompletion.allLevelsCompleted = Boolean(
+                gameState.gameCompletion.completedLevels[1] &&
+                gameState.gameCompletion.completedLevels[2]
+            );
+            gameState.gameCompletion.completionTime = gameState.elapsedTime;
+        }
     }
 
     function failLevel(reason) {
@@ -603,6 +751,7 @@
         resetPlayer(1);
         resetShadowHazard(1);
         traceSolarRays();
+        syncGameStateSnapshot();
         setGameState(GAME_STATES.MENU);
     }
 
@@ -704,8 +853,8 @@
                 gameState.elapsedTime += dt;
                 updateCounterweights(dt);
                 updatePlayer(dt);
-                updateMirrorInteraction(dt);
-                updateShadowHazard(dt);
+                handlePlayerInteractions(dt);
+                handleObstacleCollisions(dt);
             } else {
                 gameState.completionTimer += dt;
                 if (gameState.completionTimer >= REFLECTOR_CONFIG.winOverlayDelay) {
@@ -717,9 +866,11 @@
             traceSolarRays();
             updateSolarReceivers(dt);
             updatePlayerDust(dt);
+            syncGameStateSnapshot();
             syncHudLiveStats();
         } else if (gameState.mode !== GAME_STATES.PAUSED) {
             traceSolarRays();
+            syncGameStateSnapshot();
         }
     }
 
@@ -749,6 +900,14 @@
             a.top < b.bottom &&
             a.bottom > b.top
         );
+    }
+
+    function handlePlayerInteractions(dt) {
+        updateMirrorInteraction(dt);
+    }
+
+    function handleObstacleCollisions(dt) {
+        updateShadowHazard(dt);
     }
 
     function spawnPlayerDust(x, y, count) {
@@ -959,6 +1118,7 @@
 
             // Falling counterweight crushes the player on impact
             if (cw.state === "FALLING" && cw.vy > 80 && player.y > cwBox.top + 8) {
+                gameState.collisions.stoneCollision = true;
                 failLevel("Struck by a Cracking Stone Counterweight! Watch for glowing fissures and reposition quickly.");
                 return;
             }
@@ -1152,6 +1312,7 @@
         };
 
         if (rectsOverlap(pBounds, shadowBox)) {
+            gameState.collisions.shadowCollision = true;
             failLevel("Caught by your Trailing Shadow! Keep moving and do not backtrack into your 3-second trail.");
         }
     }
