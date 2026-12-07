@@ -42,7 +42,8 @@
                                     Space</strong> to jump, <strong>S / Down</strong> to drop).</li>
                             <li>Stand near an adjustable mirror and hold <strong>Q / E</strong> (or <strong>Z /
                                     C</strong>) to rotate its angle (hold <strong>Shift</strong> for fine aim).</li>
-                            <li>Redirect golden sunlight onto the <strong>Solar Receivers</strong> to charge them.</li>
+                            <li>Direct sunlight through <strong>M1 → M2</strong> onto the <strong>Jade Receiver
+                                    (R1)</strong> to complete the puzzle.</li>
                             <li>Press <strong>P</strong> or <strong>Esc</strong> to pause or resume at any time.</li>
                         </ul>
                     </div>
@@ -59,6 +60,30 @@
                     <div class="button-row">
                         <button id="resume-btn" class="btn btn-primary" type="button">Resume</button>
                         <button id="menu-btn" class="btn btn-secondary" type="button">Main Menu</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Puzzle Completion / Success Overlay -->
+            <section id="win-screen" class="overlay hidden">
+                <div class="overlay-card">
+                    <p class="eyebrow">Puzzle Completed</p>
+                    <h2 class="game-title">Solar Alignment Complete!</h2>
+                    <p class="tagline" id="win-message">The sacred sunlight reflects cleanly through M1 → M2 and awakens
+                        the Jade Receiver.</p>
+
+                    <div class="instructions-box win-stats-box">
+                        <h2>Alignment Summary</h2>
+                        <ul>
+                            <li>Beam Path: <strong id="win-path">Sun → M1 → M2 → R1</strong></li>
+                            <li>Completion Time: <strong id="win-time">0.0s</strong></li>
+                            <li>Final Score: <strong id="win-score">0</strong></li>
+                        </ul>
+                    </div>
+
+                    <div class="button-row">
+                        <button id="replay-btn" class="btn btn-primary" type="button">Play Again</button>
+                        <button id="win-menu-btn" class="btn btn-secondary" type="button">Main Menu</button>
                     </div>
                 </div>
             </section>
