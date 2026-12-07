@@ -40,11 +40,12 @@
                         <ul>
                             <li>Move with <strong>Arrow Keys</strong> or <strong>WASD</strong> (<strong>W / Up /
                                     Space</strong> to jump, <strong>S / Down</strong> to drop).</li>
-                            <li>Stand near an adjustable mirror and hold <strong>Q / E</strong> (or <strong>Z /
-                                    C</strong>) to rotate its angle (hold <strong>Shift</strong> for fine aim).</li>
-                            <li>Direct sunlight through <strong>M1 → M2</strong> onto the <strong>Jade Receiver
-                                    (R1)</strong> to complete the puzzle.</li>
-                            <li>Press <strong>P</strong> or <strong>Esc</strong> to pause or resume at any time.</li>
+                            <li>Stand near mirror <strong>M1</strong> or <strong>M2</strong> and hold <strong>Q /
+                                    E</strong> (or <strong>Z /
+                                    C</strong>) to rotate it (hold <strong>Shift</strong> for fine aim).</li>
+                            <li>Reflect sunlight through <strong>M1 → M2</strong> onto the <strong>Solar Receiver
+                                    (R1)</strong> to complete Level 1.</li>
+                            <li>Press <strong>R</strong> to reset the level, or <strong>P / Esc</strong> to pause.</li>
                         </ul>
                     </div>
 
@@ -64,25 +65,25 @@
                 </div>
             </section>
 
-            <!-- Puzzle Completion / Success Overlay -->
+            <!-- Level Complete Overlay -->
             <section id="win-screen" class="overlay hidden">
                 <div class="overlay-card">
-                    <p class="eyebrow">Puzzle Completed</p>
-                    <h2 class="game-title">Solar Alignment Complete!</h2>
+                    <p class="eyebrow">Level 1 Complete</p>
+                    <h2 class="game-title">Solar Receiver Activated!</h2>
                     <p class="tagline" id="win-message">The sacred sunlight reflects cleanly through M1 → M2 and awakens
-                        the Jade Receiver.</p>
+                    the Solar Receiver.</p>
 
                     <div class="instructions-box win-stats-box">
-                        <h2>Alignment Summary</h2>
+                        <h2>Level 1 Summary</h2>
                         <ul>
                             <li>Beam Path: <strong id="win-path">Sun → M1 → M2 → R1</strong></li>
                             <li>Completion Time: <strong id="win-time">0.0s</strong></li>
-                            <li>Final Score: <strong id="win-score">0</strong></li>
+                            <li>Score: <strong id="win-score">0</strong></li>
                         </ul>
                     </div>
 
                     <div class="button-row">
-                        <button id="replay-btn" class="btn btn-primary" type="button">Play Again</button>
+                        <button id="replay-btn" class="btn btn-primary" type="button">Replay Level 1</button>
                         <button id="win-menu-btn" class="btn btn-secondary" type="button">Main Menu</button>
                     </div>
                 </div>
