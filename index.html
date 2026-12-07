@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Jade Tablet Catoptric</title>
     <link rel="stylesheet" href="style.css">
 </head>
@@ -17,43 +17,136 @@
             <header id="hud" class="hidden" aria-live="polite">
                 <div class="hud-left">
                     <span class="hud-title">Jade Tablet Catoptric</span>
+                    <span class="hud-badge">Lvl <strong id="hud-level">1</strong></span>
                 </div>
                 <div class="hud-right">
-                    <span class="hud-stat">Level: <strong id="hud-level">1</strong></span>
-                    <span class="hud-stat">Receivers: <strong id="hud-receivers">0 / 1</strong></span>
+                    <span class="hud-stat">Cores: <strong id="hud-receivers">0 / 1</strong></span>
                     <span class="hud-stat">Score: <strong id="hud-score">0</strong></span>
-                    <span class="hud-stat">Pos: <strong id="hud-pos">260, 516</strong></span>
-                    <span class="hud-stat">State: <strong id="hud-state">PLAYING</strong></span>
-                    <button id="pause-btn" class="btn btn-small" type="button">Pause</button>
+                    <span class="hud-stat hud-pos-stat">Pos: <strong id="hud-pos">260, 516</strong></span>
+                    <span class="hud-stat hud-state-stat">State: <strong id="hud-state">PLAYING</strong></span>
+                    <button id="hud-music-btn" class="btn btn-small" type="button" aria-pressed="true"
+                        title="Toggle Background Music">♪ On</button>
+                    <button id="hud-restart-btn" class="btn btn-small" type="button"
+                        title="Restart Level (R)">Restart</button>
+                    <button id="pause-btn" class="btn btn-small" type="button"
+                        title="Pause Game (P / Esc)">Pause</button>
                 </div>
             </header>
 
-            <!-- Start Screen Overlay -->
+            <!-- Mobile / Touch On-Screen Controls (shown on touch/small viewports) -->
+            <div id="mobile-controls" class="hidden" aria-label="Touch Controls">
+                <div class="touch-group touch-left">
+                    <button class="touch-btn" data-control="left" type="button" aria-label="Move Left">◀</button>
+                    <button class="touch-btn" data-control="down" type="button" aria-label="Drop Down">▼</button>
+                    <button class="touch-btn" data-control="right" type="button" aria-label="Move Right">▶</button>
+                </div>
+                <div class="touch-group touch-right">
+                    <button class="touch-btn touch-btn-gold" data-control="rotateCCW" type="button"
+                        aria-label="Rotate Mirror Counter-Clockwise">↺</button>
+                    <button class="touch-btn touch-btn-gold" data-control="rotateCW" type="button"
+                        aria-label="Rotate Mirror Clockwise">↻</button>
+                    <button class="touch-btn touch-btn-jump" data-control="up" type="button"
+                        aria-label="Jump">▲</button>
+                </div>
+            </div>
+
+            <!-- Main Menu Overlay -->
             <section id="start-screen" class="overlay">
                 <div class="overlay-card">
                     <p class="eyebrow">2D Catoptric Light Puzzle</p>
                     <h1 class="game-title">Jade Tablet Catoptric</h1>
-                    <p class="tagline">Align ancient jade mirrors and direct the sacred beam across the terrace.</p>
+                    <p class="tagline">Align ancient jade mirrors and direct the sacred sunbeam across the imperial
+                        terrace.</p>
+
+                    <div class="menu-actions">
+                        <button id="start-btn" class="btn btn-primary" type="button">Start Adventure</button>
+                        <div class="button-row button-row-wrap">
+                            <button id="open-levels-btn" class="btn btn-secondary" type="button">Level Select</button>
+                            <button id="open-instructions-btn" class="btn btn-secondary"
+                                type="button">Instructions</button>
+                            <button id="menu-music-btn" class="btn btn-secondary" type="button"
+                                aria-pressed="true">Music: On</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Level Selection Screen -->
+            <section id="level-select-screen" class="overlay hidden">
+                <div class="overlay-card overlay-card-wide">
+                    <p class="eyebrow">Imperial Chambers</p>
+                    <h2 class="overlay-heading">Select a Level</h2>
+                    <p class="tagline">Choose a terrace puzzle to master the sacred reflections.</p>
+
+                    <div class="level-grid">
+                        <article class="level-card">
+                            <div class="level-card-header">
+                                <span class="level-tag">Level 1</span>
+                                <span id="l1-status-badge" class="level-status">Introductory</span>
+                            </div>
+                            <h3>Imperial Sun Terrace</h3>
+                            <p>Learn the two-node parabolic mirror system and awaken the Jade Solar Receiver.</p>
+                            <ul class="level-meta">
+                                <li>2 Mirror Nodes (M1, M2)</li>
+                                <li>1 Solar Receiver (R1)</li>
+                                <li>No Hazards</li>
+                            </ul>
+                            <button id="select-l1-btn" class="btn btn-primary btn-full" type="button">Play Level
+                                1</button>
+                        </article>
+
+                        <article class="level-card level-card-advanced">
+                            <div class="level-card-header">
+                                <span class="level-tag level-tag-gold">Level 2</span>
+                                <span id="l2-status-badge" class="level-status">Advanced</span>
+                            </div>
+                            <h3>Imperial Eclipse Court</h3>
+                            <p>Route multi-mirror reflections while evading your 3s Trailing Shadow and Stone
+                                Counterweights.</p>
+                            <ul class="level-meta">
+                                <li>4 Mirror Nodes (M1–M4)</li>
+                                <li>2 Solar Receivers (R1, R2)</li>
+                                <li>Shadow &amp; Stone Hazards</li>
+                            </ul>
+                            <button id="select-l2-btn" class="btn btn-primary btn-full" type="button">Play Level
+                                2</button>
+                        </article>
+                    </div>
+
+                    <div class="button-row">
+                        <button id="levels-back-btn" class="btn btn-secondary" type="button">Back to Menu</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Instructions Panel -->
+            <section id="instructions-screen" class="overlay hidden">
+                <div class="overlay-card">
+                    <p class="eyebrow">Scholar's Manual</p>
+                    <h2 class="overlay-heading">How to Play</h2>
 
                     <div class="instructions-box">
-                        <h2>Instructions</h2>
+                        <h2>Controls &amp; Objectives</h2>
                         <ul>
-                            <li>Move with <strong>Arrow Keys</strong> or <strong>WASD</strong> (<strong>W / Up /
-                                    Space</strong> to jump, <strong>S / Down</strong> to drop).</li>
-                            <li>Stand near mirror nodes and hold <strong>Q / E</strong> (or <strong>Z / C</strong>) to
-                                rotate them (hold <strong>Shift</strong> for fine aim).</li>
-                            <li>Reflect sunlight onto all required <strong>Solar Receivers</strong> to complete each
-                                level.</li>
-                            <li>In <strong>Level 2</strong>, evade the 3-second <strong>Trailing Shadow</strong> and
-                                <strong>Cracking Stone Counterweights</strong>!
-                            </li>
-                            <li>Press <strong>R</strong> to reset the level, or <strong>P / Esc</strong> to pause.</li>
+                            <li><strong>Move:</strong> Arrow Keys or <strong>A / D</strong> (or on-screen ◀ / ▶
+                                buttons).</li>
+                            <li><strong>Jump / Drop:</strong> <strong>W / Up / Space</strong> to jump; <strong>S /
+                                    Down</strong> to drop through jade ledges.</li>
+                            <li><strong>Rotate Mirrors:</strong> Stand near a mirror node and hold <strong>Q /
+                                    E</strong> (or <strong>Z / C</strong>, or ↺ / ↻). Hold <strong>Shift</strong> for
+                                fine aim.</li>
+                            <li><strong>Solar Receivers:</strong> Reflect sunlight through the required mirrors onto the
+                                Jade Core(s) to charge them to 100%.</li>
+                            <li><strong>Level 2 Hazards:</strong> Keep moving so your 3-second <strong>Trailing
+                                    Shadow</strong> never catches you, and dodge glowing <strong>Cracking Stone
+                                    Counterweights</strong>.</li>
+                            <li><strong>Shortcuts:</strong> <strong>R</strong> restarts the level; <strong>P</strong> or
+                                <strong>Esc</strong> pauses.</li>
                         </ul>
                     </div>
 
                     <div class="button-row">
-                        <button id="start-btn" class="btn btn-primary" type="button">Start Level 1</button>
-                        <button id="start-l2-btn" class="btn btn-secondary" type="button">Play Level 2</button>
+                        <button id="instructions-back-btn" class="btn btn-primary" type="button">Got It</button>
                     </div>
                 </div>
             </section>
@@ -61,16 +154,23 @@
             <!-- Pause Overlay -->
             <section id="pause-screen" class="overlay hidden">
                 <div class="overlay-card overlay-card-compact">
+                    <p class="eyebrow">Paused</p>
                     <h2 class="overlay-heading">Game Paused</h2>
-                    <p class="tagline">Take a moment to study the jade tablet.</p>
-                    <div class="button-row">
-                        <button id="resume-btn" class="btn btn-primary" type="button">Resume</button>
-                        <button id="menu-btn" class="btn btn-secondary" type="button">Main Menu</button>
+                        <p class="tagline">Take a breath and plan your next solar alignment.</p>
+                        <div class="button-stack">
+                            <button id="resume-btn" class="btn btn-primary btn-full" type="button">Resume Game</button>
+                            <div class="button-row button-row-wrap">
+                                <button id="pause-restart-btn" class="btn btn-secondary" type="button">Restart</button>
+                                <button id="pause-levels-btn" class="btn btn-secondary" type="button">Levels</button>
+                                <button id="pause-instructions-btn" class="btn btn-secondary"
+                                    type="button">Help</button>
+                            </div>
+                            <button id="menu-btn" class="btn btn-secondary btn-full" type="button">Main Menu</button>
+                        </div>
                     </div>
-                </div>
             </section>
 
-            <!-- Level Complete Overlay -->
+            <!-- Level Completion Overlay -->
             <section id="win-screen" class="overlay hidden">
                 <div class="overlay-card">
                     <p class="eyebrow" id="win-eyebrow">Level 1 Complete</p>
@@ -79,7 +179,7 @@
                     the Solar Receiver.</p>
 
                     <div class="instructions-box win-stats-box">
-                        <h2 id="win-summary-title">Level Summary</h2>
+                        <h2>Alignment Summary</h2>
                         <ul>
                             <li>Beam Path: <strong id="win-path">Sun → M1 → M2 → R1</strong></li>
                             <li>Completion Time: <strong id="win-time">0.0s</strong></li>
@@ -87,25 +187,34 @@
                         </ul>
                     </div>
 
-                    <div class="button-row">
-                        <button id="next-level-btn" class="btn btn-primary" type="button">Next: Level 2</button>
-                        <button id="replay-btn" class="btn btn-secondary" type="button">Replay Level</button>
-                        <button id="win-menu-btn" class="btn btn-secondary" type="button">Main Menu</button>
+                        <div class="button-row button-row-wrap">
+                            <button id="next-level-btn" class="btn btn-primary" type="button">Next: Level 2</button>
+                            <button id="replay-btn" class="btn btn-secondary" type="button">Replay Level</button>
+                            <button id="win-levels-btn" class="btn btn-secondary" type="button">Level Select</button>
+                            <button id="win-menu-btn" class="btn btn-secondary" type="button">Main Menu</button>
+                        </div>
                     </div>
-                </div>
             </section>
 
-            <!-- Hazard Failure Overlay -->
+            <!-- Game Over / Hazard Failure Overlay -->
             <section id="fail-screen" class="overlay hidden">
                 <div class="overlay-card overlay-card-compact">
-                    <p class="eyebrow eyebrow-danger">Chamber Hazard</p>
-                    <h2 class="overlay-heading fail-heading">Alignment Broken</h2>
+                    <p class="eyebrow eyebrow-danger">Game Over</p>
+                    <h2 class="overlay-heading fail-heading">Chamber Hazard</h2>
                     <p class="tagline" id="fail-reason">Caught by the terrace hazard.</p>
-                    <div class="button-row">
-                        <button id="retry-btn" class="btn btn-primary" type="button">Retry Level</button>
-                        <button id="fail-menu-btn" class="btn btn-secondary" type="button">Main Menu</button>
+                        <div class="instructions-box win-stats-box">
+                            <ul>
+                                <li>Level: <strong id="fail-level">2</strong></li>
+                                <li>Time Survived: <strong id="fail-time">0.0s</strong></li>
+                                <li>Score: <strong id="fail-score">0</strong></li>
+                            </ul>
+                        </div>
+                        <div class="button-row button-row-wrap">
+                            <button id="retry-btn" class="btn btn-primary" type="button">Restart Level</button>
+                            <button id="fail-levels-btn" class="btn btn-secondary" type="button">Level Select</button>
+                            <button id="fail-menu-btn" class="btn btn-secondary" type="button">Main Menu</button>
+                        </div>
                     </div>
-                </div>
             </section>
         </div>
     </main>
