@@ -816,6 +816,7 @@
         window.addEventListener("blur", clearInputs);
         window.addEventListener("resize", syncUI);
         document.addEventListener("visibilitychange", handleVisibilityChange);
+        canvas.addEventListener("wheel", handleCanvasWheel, { passive: false });
 
         const savedProgress = storageManager.load();
         gameState.gameCompletion.completedLevels = { ...savedProgress.completedLevels };
@@ -841,6 +842,20 @@
         } else if (!document.hidden) {
             gameState.lastTimestamp = performance.now();
         }
+    }
+
+    function handleCanvasWheel(event) {
+        if (gameState.mode !== GAME_STATES.PLAYING || gameState.puzzleCompleted || !player.activeMirror) {
+            return;
+        }
+        event.preventDefault();
+        audioEngine.unlock();
+        const dir = event.deltaY > 0 ? 1 : -1;
+        const step = inputState.fineAim ? 0.015 : 0.05;
+        player.activeMirror.angle = normalizeAngle(player.activeMirror.angle + dir * step);
+        player.activeMirror.rotationDir = dir;
+        gameState.hasRotatedMirror = true;
+        audioEngine.playMirrorTick();
     }
 
     function bindTouchControls() {
@@ -969,6 +984,13 @@
 
         if ((key === "r" || key === "R") && (gameState.mode === GAME_STATES.PLAYING || gameState.mode === GAME_STATES.FAILED)) {
             transitionToLevel(gameState.currentLevel);
+            return;
+        }
+
+        if ((key === "x" || key === "X") && gameState.mode === GAME_STATES.PLAYING && !gameState.puzzleCompleted && player.activeMirror) {
+            player.activeMirror.angle = player.activeMirror.defaultAngle;
+            player.activeMirror.rotationDir = 0;
+            audioEngine.playClick();
             return;
         }
 
@@ -3338,10 +3360,11 @@
 
         const mirror = player.activeMirror;
         const deg = Math.round((mirror.angle * 180) / Math.PI);
-        const promptText = `Q ↺  ${mirror.label} (${deg}°)  ↻ E`;
+        const fineTag = inputState.fineAim ? " [FINE]" : "";
+        const promptText = `Q ↺  ${mirror.label} (${deg}°)${fineTag}  ↻ E  •  X: Reset`;
 
         context.save();
-        const boxW = 166;
+        const boxW = inputState.fineAim ? 260 : 216;
         const boxH = 26;
         const boxX = Math.max(16, Math.min(CANVAS_WIDTH - boxW - 16, mirror.x - boxW / 2));
         const boxY = Math.max(58, mirror.y - mirror.aperture - 42);
