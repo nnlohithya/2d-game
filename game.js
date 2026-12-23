@@ -1212,14 +1212,18 @@
         gameState.shadowPosition.trailLength = shadowHazard.trail.length;
 
         gameState.stoneObstacleStatus.enabled = scene.mechanics.hasCounterweights;
-        gameState.stoneObstacleStatus.obstacles = scene.counterweights.map((cw) => ({
-            id: cw.id,
-            state: cw.state,
-            x: cw.x,
-            y: cw.y,
-            landingY: cw.landingY,
-            crackProgress: cw.crackProgress
-        }));
+        if (scene.mechanics.hasCounterweights) {
+            gameState.stoneObstacleStatus.obstacles = scene.counterweights.map((cw) => ({
+                id: cw.id,
+                state: cw.state,
+                x: cw.x,
+                y: cw.y,
+                landingY: cw.landingY,
+                crackProgress: cw.crackProgress
+            }));
+        } else if (gameState.stoneObstacleStatus.obstacles.length > 0) {
+            gameState.stoneObstacleStatus.obstacles = [];
+        }
 
         gameState.collisions.spriteHits = player.collidingObjects.slice();
 
@@ -1308,16 +1312,53 @@
         hudStateEl.textContent = mode;
     }
 
+    const hudCache = {
+        level: "",
+        score: "",
+        receivers: "",
+        pos: ""
+    };
+
+    const bannerMeasureCache = {
+        text: "",
+        boxW: 430
+    };
+
     function syncHudLiveStats() {
-        hudLevelEl.textContent = String(gameState.level);
-        hudScoreEl.textContent = String(gameState.score);
-        if (hudReceiversEl) {
-            const targetReceivers = scene.receivers.filter((r) => r.isTarget);
-            const activeCount = targetReceivers.filter((r) => r.isActive).length;
-            hudReceiversEl.textContent = `${activeCount} / ${targetReceivers.length}`;
+        const levelStr = String(gameState.level);
+        if (hudCache.level !== levelStr) {
+            hudCache.level = levelStr;
+            hudLevelEl.textContent = levelStr;
         }
+
+        const scoreStr = String(gameState.score);
+        if (hudCache.score !== scoreStr) {
+            hudCache.score = scoreStr;
+            hudScoreEl.textContent = scoreStr;
+        }
+
+        if (hudReceiversEl) {
+            let totalTargets = 0;
+            let activeTargets = 0;
+            for (const rec of scene.receivers) {
+                if (rec.isTarget) {
+                    totalTargets++;
+                    if (rec.isActive) activeTargets++;
+                }
+            }
+            const recStr = `${activeTargets} / ${totalTargets}`;
+            if (hudCache.receivers !== recStr) {
+                hudCache.receivers = recStr;
+                hudReceiversEl.textContent = recStr;
+            }
+        }
+
         if (hudPosEl) {
-            hudPosEl.textContent = `${Math.round(player.x)}, ${Math.round(player.y)}`;
+            const posStr = `${Math.round(player.x)}, ${Math.round(player.y)}`;
+            if (hudCache.pos !== posStr) {
+                hudCache.pos = posStr;
+                hudPosEl.textContent = posStr;
+            }
         }
     }
 
@@ -3633,7 +3674,11 @@
 
         context.save();
         context.font = "600 12px 'Segoe UI', system-ui, sans-serif";
-        const boxW = Math.min(680, Math.max(430, context.measureText(stepText).width + 36));
+        if (bannerMeasureCache.text !== stepText) {
+            bannerMeasureCache.text = stepText;
+            bannerMeasureCache.boxW = Math.min(680, Math.max(430, context.measureText(stepText).width + 36));
+        }
+        const boxW = bannerMeasureCache.boxW;
         const boxH = 30;
         const boxX = (CANVAS_WIDTH - boxW) / 2;
         const boxY = 56;
