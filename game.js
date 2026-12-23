@@ -196,16 +196,33 @@
             };
         }
 
+        function sanitizeNumber(value, fallback, min = 0) {
+            return typeof value === "number" && Number.isFinite(value) && value >= min ? value : fallback;
+        }
+
         function load() {
             try {
                 const raw = window.localStorage.getItem(STORAGE_KEY);
                 if (!raw) return defaultData();
                 const parsed = JSON.parse(raw);
+                if (!parsed || typeof parsed !== "object") return defaultData();
                 const def = defaultData();
+                const rawScores = parsed.bestScores || {};
+                const rawTimes = parsed.bestTimes || {};
+                const rawCompleted = parsed.completedLevels || {};
                 return {
-                    completedLevels: { ...def.completedLevels, ...(parsed.completedLevels || {}) },
-                    bestScores: { ...def.bestScores, ...(parsed.bestScores || {}) },
-                    bestTimes: { ...def.bestTimes, ...(parsed.bestTimes || {}) },
+                    completedLevels: {
+                        1: Boolean(rawCompleted[1]),
+                        2: Boolean(rawCompleted[2])
+                    },
+                    bestScores: {
+                        1: sanitizeNumber(rawScores[1], def.bestScores[1], 0),
+                        2: sanitizeNumber(rawScores[2], def.bestScores[2], 0)
+                    },
+                    bestTimes: {
+                        1: rawTimes[1] === null ? null : sanitizeNumber(rawTimes[1], null, 0),
+                        2: rawTimes[2] === null ? null : sanitizeNumber(rawTimes[2], null, 0)
+                    },
                     musicEnabled: parsed.musicEnabled !== undefined ? Boolean(parsed.musicEnabled) : true,
                     sfxEnabled: parsed.sfxEnabled !== undefined ? Boolean(parsed.sfxEnabled) : true
                 };
@@ -780,6 +797,9 @@
     }
 
     function init() {
+        if (!canvas || !ctx) {
+            return;
+        }
         canvas.width = CANVAS_WIDTH;
         canvas.height = CANVAS_HEIGHT;
 
@@ -863,6 +883,7 @@
 
     function bindTouchControls() {
         if (!mobileControls) return;
+        mobileControls.addEventListener("contextmenu", (e) => e.preventDefault());
         const buttons = mobileControls.querySelectorAll(".touch-btn");
 
         buttons.forEach((btn) => {
@@ -891,6 +912,7 @@
             btn.addEventListener("pointerup", release);
             btn.addEventListener("pointercancel", release);
             btn.addEventListener("pointerleave", release);
+            btn.addEventListener("pointerout", release);
         });
     }
 
