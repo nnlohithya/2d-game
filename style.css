@@ -544,3 +544,21 @@ body {
                     font-size: 0.84rem;
                 }
             }
+
+            /* Accessibility: clear keyboard focus indicators & reduced-motion support */
+            .btn:focus-visible,
+            .touch-btn:focus-visible {
+                outline: 2px solid var(--gold-accent);
+                outline-offset: 2px;
+                box-shadow: 0 0 0 4px rgba(229, 193, 108, 0.28);
+            }
+
+            @media (prefers-reduced-motion: reduce) {
+                .overlay-card,
+                .level-card,
+                .btn,
+                .touch-btn {
+                    animation: none !important;
+                    transition: none !important;
+                }
+            }

@@ -80,10 +80,11 @@
             </section>
 
             <!-- Level Selection Screen -->
-            <section id="level-select-screen" class="overlay hidden">
+            <section id="level-select-screen" class="overlay hidden" role="dialog" aria-modal="true"
+                aria-labelledby="level-select-heading">
                 <div class="overlay-card overlay-card-wide">
                     <p class="eyebrow">Imperial Chambers</p>
-                    <h2 class="overlay-heading">Select a Level</h2>
+                    <h2 id="level-select-heading" class="overlay-heading">Select a Level</h2>
                     <p class="tagline">Choose a terrace puzzle to master the sacred reflections.</p>
 
                     <div class="level-grid">
@@ -130,10 +131,11 @@
             </section>
 
             <!-- Instructions Panel -->
-            <section id="instructions-screen" class="overlay hidden">
+            <section id="instructions-screen" class="overlay hidden" role="dialog" aria-modal="true"
+                aria-labelledby="instructions-heading">
                 <div class="overlay-card">
                     <p class="eyebrow">Scholar's Manual</p>
-                    <h2 class="overlay-heading">How to Play</h2>
+                    <h2 id="instructions-heading" class="overlay-heading">How to Play</h2>
 
                     <div class="instructions-box">
                         <h2>Controls &amp; Objectives</h2>
@@ -162,10 +164,11 @@
             </section>
 
             <!-- Pause Overlay -->
-            <section id="pause-screen" class="overlay hidden">
+            <section id="pause-screen" class="overlay hidden" role="dialog" aria-modal="true"
+                aria-labelledby="pause-heading">
                 <div class="overlay-card overlay-card-compact">
                     <p class="eyebrow">Paused</p>
-                    <h2 class="overlay-heading">Game Paused</h2>
+                    <h2 id="pause-heading" class="overlay-heading">Game Paused</h2>
                         <p class="tagline">Take a breath and plan your next solar alignment.</p>
                         <div class="button-stack">
                             <button id="resume-btn" class="btn btn-primary btn-full" type="button">Resume Game</button>
