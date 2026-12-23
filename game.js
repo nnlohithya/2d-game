@@ -181,6 +181,72 @@
     });
 
     // --------------------------------------------------------------------------
+    // Persistent Progress & Preferences Storage (localStorage)
+    // --------------------------------------------------------------------------
+    const storageManager = (() => {
+        const STORAGE_KEY = "jade_tablet_catoptric_v1";
+
+        function defaultData() {
+            return {
+                completedLevels: { 1: false, 2: false },
+                bestScores: { 1: 0, 2: 0 },
+                bestTimes: { 1: null, 2: null },
+                musicEnabled: true,
+                sfxEnabled: true
+            };
+        }
+
+        function load() {
+            try {
+                const raw = window.localStorage.getItem(STORAGE_KEY);
+                if (!raw) return defaultData();
+                const parsed = JSON.parse(raw);
+                const def = defaultData();
+                return {
+                    completedLevels: { ...def.completedLevels, ...(parsed.completedLevels || {}) },
+                    bestScores: { ...def.bestScores, ...(parsed.bestScores || {}) },
+                    bestTimes: { ...def.bestTimes, ...(parsed.bestTimes || {}) },
+                    musicEnabled: parsed.musicEnabled !== undefined ? Boolean(parsed.musicEnabled) : true,
+                    sfxEnabled: parsed.sfxEnabled !== undefined ? Boolean(parsed.sfxEnabled) : true
+                };
+            } catch {
+                return defaultData();
+            }
+        }
+
+        function save(data) {
+            try {
+                window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+            } catch {
+                // Ignore storage quota / private-browsing errors cleanly
+            }
+        }
+
+        function recordCompletion(levelNumber, score, elapsedTime) {
+            const data = load();
+            const prevBestScore = data.bestScores[levelNumber] || 0;
+            const prevBestTime = data.bestTimes[levelNumber];
+            const isNewBestScore = score > prevBestScore;
+            const isNewBestTime = prevBestTime === null || elapsedTime < prevBestTime;
+
+            data.completedLevels[levelNumber] = true;
+            if (isNewBestScore) data.bestScores[levelNumber] = score;
+            if (isNewBestTime) data.bestTimes[levelNumber] = Number(elapsedTime.toFixed(1));
+            save(data);
+
+            return { isNewBestScore, isNewBestTime, data };
+        }
+
+        function setAudioPreference(key, value) {
+            const data = load();
+            data[key] = Boolean(value);
+            save(data);
+        }
+
+        return { load, recordCompletion, setAudioPreference };
+    })();
+
+    // --------------------------------------------------------------------------
     // Web Audio Engine (Synthesized Background Music & Sound Effects)
     // --------------------------------------------------------------------------
     const audioEngine = (() => {
@@ -383,6 +449,8 @@
     const levelsBackBtn = document.getElementById("levels-back-btn");
     const l1StatusBadge = document.getElementById("l1-status-badge");
     const l2StatusBadge = document.getElementById("l2-status-badge");
+    const l1BestStatsEl = document.getElementById("l1-best-stats");
+    const l2BestStatsEl = document.getElementById("l2-best-stats");
 
     const instructionsBackBtn = document.getElementById("instructions-back-btn");
 
@@ -719,6 +787,12 @@
         window.addEventListener("resize", syncUI);
         document.addEventListener("visibilitychange", handleVisibilityChange);
 
+        const savedProgress = storageManager.load();
+        gameState.gameCompletion.completedLevels = { ...savedProgress.completedLevels };
+        gameState.gameCompletion.allLevelsCompleted = Boolean(
+            savedProgress.completedLevels[1] && savedProgress.completedLevels[2]
+        );
+
         buildBackdropCache(1);
         traceSolarRays();
         syncGameStateSnapshot();
@@ -980,6 +1054,12 @@
     function returnToMenu() {
         clearInputs();
         scene = createLevelScene(1);
+        const savedProgress = storageManager.load();
+        gameState.gameCompletion.completedLevels = { ...savedProgress.completedLevels };
+        gameState.gameCompletion.allLevelsCompleted = Boolean(
+            savedProgress.completedLevels[1] && savedProgress.completedLevels[2]
+        );
+
         buildBackdropCache(1);
         resetPlayer(1);
         resetShadowHazard(1);
@@ -1106,12 +1186,24 @@
         }
 
         if (isLevels) {
-            const c1 = gameState.gameCompletion.completedLevels[1];
-            const c2 = gameState.gameCompletion.completedLevels[2];
+            const saved = storageManager.load();
+            const c1 = gameState.gameCompletion.completedLevels[1] || saved.completedLevels[1];
+            const c2 = gameState.gameCompletion.completedLevels[2] || saved.completedLevels[2];
             l1StatusBadge.textContent = c1 ? "✓ Cleared" : "Introductory";
             l1StatusBadge.classList.toggle("cleared", c1);
             l2StatusBadge.textContent = c2 ? "✓ Cleared" : "Advanced";
             l2StatusBadge.classList.toggle("cleared", c2);
+
+            if (l1BestStatsEl) {
+                l1BestStatsEl.textContent = saved.bestTimes[1] !== null
+                    ? `Best: ${saved.bestScores[1]} pts • ${saved.bestTimes[1].toFixed(1)}s`
+                    : "Not cleared yet";
+            }
+            if (l2BestStatsEl) {
+                l2BestStatsEl.textContent = saved.bestTimes[2] !== null
+                    ? `Best: ${saved.bestScores[2]} pts • ${saved.bestTimes[2].toFixed(1)}s`
+                    : "Not cleared yet";
+            }
         }
 
         if (isCompleted) {
@@ -2092,6 +2184,7 @@
                 .map((r) => (r.lastBeamPath.length > 0 ? r.lastBeamPath.join(" → ") : r.label))
                 .join("  |  ");
             gameState.completedPath = paths;
+            storageManager.recordCompletion(gameState.currentLevel, gameState.score, gameState.elapsedTime);
             audioEngine.playLevelComplete();
         }
     }

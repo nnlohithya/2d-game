@@ -313,6 +313,12 @@ body {
     color: var(--gold-accent);
 }
 
+.level-best {
+    font-size: 0.76rem;
+    color: var(--gold-accent);
+    min-height: 1.1em;
+}
+
 /* Instructions & Summary Boxes */
 .instructions-box {
     text-align: left;
