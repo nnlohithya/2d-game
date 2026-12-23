@@ -717,6 +717,7 @@
         window.addEventListener("keyup", handleKeyUp);
         window.addEventListener("blur", clearInputs);
         window.addEventListener("resize", syncUI);
+        document.addEventListener("visibilitychange", handleVisibilityChange);
 
         buildBackdropCache(1);
         traceSolarRays();
@@ -724,6 +725,15 @@
         syncMusicButtons();
         syncUI();
         startLoop();
+    }
+
+    function handleVisibilityChange() {
+        if (document.hidden && gameState.mode === GAME_STATES.PLAYING && !gameState.puzzleCompleted) {
+            clearInputs();
+            setGameState(GAME_STATES.PAUSED);
+        } else if (!document.hidden) {
+            gameState.lastTimestamp = performance.now();
+        }
     }
 
     function bindTouchControls() {
