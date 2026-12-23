@@ -503,6 +503,7 @@
 
     const hudLevelEl = document.getElementById("hud-level");
     const hudReceiversEl = document.getElementById("hud-receivers");
+    const hudTimeEl = document.getElementById("hud-time");
     const hudScoreEl = document.getElementById("hud-score");
     const hudPosEl = document.getElementById("hud-pos");
     const hudStateEl = document.getElementById("hud-state");
@@ -513,6 +514,7 @@
     const winPathEl = document.getElementById("win-path");
     const winTimeEl = document.getElementById("win-time");
     const winScoreEl = document.getElementById("win-score");
+    const winRecordBadgeEl = document.getElementById("win-record-badge");
 
     const failReasonEl = document.getElementById("fail-reason");
     const failLevelEl = document.getElementById("fail-level");
@@ -586,6 +588,7 @@
         },
 
         puzzleCompleted: false,
+        isNewRecord: false,
         completionTimer: 0,
         completedPath: "Sun → M1 → M2 → R1",
         hasRotatedMirror: false,
@@ -1078,6 +1081,7 @@
         gameState.score = gameState.campaignCarryScore || 0;
         gameState.elapsedTime = 0;
         gameState.puzzleCompleted = false;
+        gameState.isNewRecord = false;
         gameState.gameCompletion.levelCompleted = false;
         gameState.gameCompletion.completionTime = 0;
         gameState.completionTimer = 0;
@@ -1298,6 +1302,9 @@
             winPathEl.textContent = gameState.completedPath || "Sun → M1 → M2 → R1";
             winTimeEl.textContent = `${gameState.elapsedTime.toFixed(1)}s`;
             winScoreEl.textContent = String(gameState.score);
+            if (winRecordBadgeEl) {
+                winRecordBadgeEl.classList.toggle("hidden", !gameState.isNewRecord);
+            }
             nextLevelBtn.classList.toggle("hidden", isLevel2);
         }
 
@@ -1315,6 +1322,7 @@
     const hudCache = {
         level: "",
         score: "",
+        time: "",
         receivers: "",
         pos: ""
     };
@@ -1329,6 +1337,14 @@
         if (hudCache.level !== levelStr) {
             hudCache.level = levelStr;
             hudLevelEl.textContent = levelStr;
+        }
+
+        if (hudTimeEl) {
+            const timeStr = `${gameState.elapsedTime.toFixed(1)}s`;
+            if (hudCache.time !== timeStr) {
+                hudCache.time = timeStr;
+                hudTimeEl.textContent = timeStr;
+            }
         }
 
         const scoreStr = String(gameState.score);
@@ -2301,7 +2317,12 @@
                 .map((r) => (r.lastBeamPath.length > 0 ? r.lastBeamPath.join(" → ") : r.label))
                 .join("  |  ");
             gameState.completedPath = paths;
-            storageManager.recordCompletion(gameState.currentLevel, gameState.score, gameState.elapsedTime);
+            const recordResult = storageManager.recordCompletion(
+                gameState.currentLevel,
+                gameState.score,
+                gameState.elapsedTime
+            );
+            gameState.isNewRecord = Boolean(recordResult.isNewBestScore || recordResult.isNewBestTime);
             audioEngine.playLevelComplete();
         }
     }
