@@ -257,6 +257,7 @@
         let musicTimerId = null;
         let noteStep = 0;
         let musicEnabled = true;
+        let sfxEnabled = true;
         let lastRotateSoundAt = 0;
         let lastChargeSoundAt = 0;
 
@@ -268,7 +269,7 @@
                 musicGain = ctxAudio.createGain();
                 sfxGain = ctxAudio.createGain();
                 musicGain.gain.value = musicEnabled ? 0.08 : 0;
-                sfxGain.gain.value = 0.22;
+                sfxGain.gain.value = sfxEnabled ? 0.22 : 0;
                 musicGain.connect(ctxAudio.destination);
                 sfxGain.connect(ctxAudio.destination);
             }
@@ -286,6 +287,7 @@
         }
 
         function playTone(freq, duration, type, volume, targetGain, delay = 0) {
+            if (targetGain === sfxGain && !sfxEnabled) return;
             const ac = ensureContext();
             if (!ac || !targetGain) return;
 
@@ -340,11 +342,31 @@
             return musicEnabled;
         }
 
+        function setSfxEnabled(enabled) {
+            sfxEnabled = Boolean(enabled);
+            const ac = ensureContext();
+            if (ac && sfxGain) {
+                sfxGain.gain.setTargetAtTime(sfxEnabled ? 0.22 : 0, ac.currentTime, 0.03);
+            }
+        }
+
+        function toggleSfx() {
+            setSfxEnabled(!sfxEnabled);
+            if (sfxEnabled) playClick();
+            return sfxEnabled;
+        }
+
+        function isSfxEnabled() {
+            return sfxEnabled;
+        }
+
         function playClick() {
+            if (!sfxEnabled) return;
             playTone(587.33, 0.09, "sine", 0.35, sfxGain);
         }
 
         function playJump() {
+            if (!sfxEnabled) return;
             const ac = ensureContext();
             if (!ac || !sfxGain) return;
             const t = ac.currentTime;
@@ -409,8 +431,12 @@
 
         return {
             unlock,
+            setMusicEnabled,
             toggleMusic,
             isMusicEnabled,
+            setSfxEnabled,
+            toggleSfx,
+            isSfxEnabled,
             playClick,
             playJump,
             playLand,
@@ -443,6 +469,7 @@
     const openLevelsBtn = document.getElementById("open-levels-btn");
     const openInstructionsBtn = document.getElementById("open-instructions-btn");
     const menuMusicBtn = document.getElementById("menu-music-btn");
+    const menuSfxBtn = document.getElementById("menu-sfx-btn");
 
     const selectL1Btn = document.getElementById("select-l1-btn");
     const selectL2Btn = document.getElementById("select-l2-btn");
@@ -455,6 +482,7 @@
     const instructionsBackBtn = document.getElementById("instructions-back-btn");
 
     const hudMusicBtn = document.getElementById("hud-music-btn");
+    const hudSfxBtn = document.getElementById("hud-sfx-btn");
     const hudRestartBtn = document.getElementById("hud-restart-btn");
     const pauseBtn = document.getElementById("pause-btn");
 
@@ -778,6 +806,8 @@
 
         if (menuMusicBtn) menuMusicBtn.addEventListener("click", handleMusicToggle);
         if (hudMusicBtn) hudMusicBtn.addEventListener("click", handleMusicToggle);
+        if (menuSfxBtn) menuSfxBtn.addEventListener("click", handleSfxToggle);
+        if (hudSfxBtn) hudSfxBtn.addEventListener("click", handleSfxToggle);
 
         bindTouchControls();
 
@@ -792,11 +822,14 @@
         gameState.gameCompletion.allLevelsCompleted = Boolean(
             savedProgress.completedLevels[1] && savedProgress.completedLevels[2]
         );
+        audioEngine.setMusicEnabled(savedProgress.musicEnabled);
+        audioEngine.setSfxEnabled(savedProgress.sfxEnabled);
 
         buildBackdropCache(1);
         traceSolarRays();
         syncGameStateSnapshot();
         syncMusicButtons();
+        syncSfxButtons();
         syncUI();
         startLoop();
     }
@@ -845,8 +878,16 @@
 
     function handleMusicToggle() {
         audioEngine.unlock();
-        audioEngine.toggleMusic();
+        const enabled = audioEngine.toggleMusic();
+        storageManager.setAudioPreference("musicEnabled", enabled);
         syncMusicButtons();
+    }
+
+    function handleSfxToggle() {
+        audioEngine.unlock();
+        const enabled = audioEngine.toggleSfx();
+        storageManager.setAudioPreference("sfxEnabled", enabled);
+        syncSfxButtons();
     }
 
     function syncMusicButtons() {
@@ -859,6 +900,19 @@
             hudMusicBtn.textContent = on ? "♪ On" : "♪ Off";
             hudMusicBtn.classList.toggle("muted", !on);
             hudMusicBtn.setAttribute("aria-pressed", String(on));
+        }
+    }
+
+    function syncSfxButtons() {
+        const on = audioEngine.isSfxEnabled();
+        if (menuSfxBtn) {
+            menuSfxBtn.textContent = on ? "SFX: On" : "SFX: Off";
+            menuSfxBtn.setAttribute("aria-pressed", String(on));
+        }
+        if (hudSfxBtn) {
+            hudSfxBtn.textContent = on ? "SFX On" : "SFX Off";
+            hudSfxBtn.classList.toggle("muted", !on);
+            hudSfxBtn.setAttribute("aria-pressed", String(on));
         }
     }
 
