@@ -668,107 +668,47 @@
     // --------------------------------------------------------------------------
     // Initialization & Event Listeners
     // --------------------------------------------------------------------------
+    function bindClickActions(bindings) {
+        for (const [element, handler] of bindings) {
+            if (!element) continue;
+            element.addEventListener("click", () => {
+                audioEngine.unlock();
+                audioEngine.playClick();
+                handler();
+            });
+        }
+    }
+
     function init() {
         canvas.width = CANVAS_WIDTH;
         canvas.height = CANVAS_HEIGHT;
 
-        startBtn.addEventListener("click", () => {
-            audioEngine.unlock();
-            audioEngine.playClick();
-            transitionToLevel(1);
-        });
-        openLevelsBtn.addEventListener("click", () => {
-            audioEngine.unlock();
-            audioEngine.playClick();
-            openLevelSelect(GAME_STATES.MENU);
-        });
-        openInstructionsBtn.addEventListener("click", () => {
-            audioEngine.unlock();
-            audioEngine.playClick();
-            openInstructions(GAME_STATES.MENU);
-        });
-        menuMusicBtn.addEventListener("click", handleMusicToggle);
+        bindClickActions([
+            [startBtn, () => transitionToLevel(1)],
+            [openLevelsBtn, () => openLevelSelect(GAME_STATES.MENU)],
+            [openInstructionsBtn, () => openInstructions(GAME_STATES.MENU)],
+            [selectL1Btn, () => transitionToLevel(1)],
+            [selectL2Btn, () => transitionToLevel(2)],
+            [levelsBackBtn, () => setGameState(gameState.returnMode || GAME_STATES.MENU)],
+            [instructionsBackBtn, () => setGameState(gameState.returnMode || GAME_STATES.MENU)],
+            [hudRestartBtn, () => transitionToLevel(gameState.currentLevel)],
+            [pauseBtn, togglePause],
+            [resumeBtn, resumeGame],
+            [pauseRestartBtn, () => transitionToLevel(gameState.currentLevel)],
+            [pauseLevelsBtn, () => openLevelSelect(GAME_STATES.PAUSED)],
+            [pauseInstructionsBtn, () => openInstructions(GAME_STATES.PAUSED)],
+            [menuBtn, returnToMenu],
+            [nextLevelBtn, () => transitionToLevel(2)],
+            [replayBtn, () => transitionToLevel(gameState.currentLevel)],
+            [winLevelsBtn, () => openLevelSelect(GAME_STATES.MENU)],
+            [winMenuBtn, returnToMenu],
+            [retryBtn, () => transitionToLevel(gameState.currentLevel)],
+            [failLevelsBtn, () => openLevelSelect(GAME_STATES.MENU)],
+            [failMenuBtn, returnToMenu]
+        ]);
 
-        selectL1Btn.addEventListener("click", () => {
-            audioEngine.unlock();
-            audioEngine.playClick();
-            transitionToLevel(1);
-        });
-        selectL2Btn.addEventListener("click", () => {
-            audioEngine.unlock();
-            audioEngine.playClick();
-            transitionToLevel(2);
-        });
-        levelsBackBtn.addEventListener("click", () => {
-            audioEngine.playClick();
-            setGameState(gameState.returnMode || GAME_STATES.MENU);
-        });
-
-        instructionsBackBtn.addEventListener("click", () => {
-            audioEngine.playClick();
-            setGameState(gameState.returnMode || GAME_STATES.MENU);
-        });
-
-        hudMusicBtn.addEventListener("click", handleMusicToggle);
-        hudRestartBtn.addEventListener("click", () => {
-            audioEngine.playClick();
-            transitionToLevel(gameState.currentLevel);
-        });
-        pauseBtn.addEventListener("click", () => {
-            audioEngine.playClick();
-            togglePause();
-        });
-
-        resumeBtn.addEventListener("click", () => {
-            audioEngine.playClick();
-            resumeGame();
-        });
-        pauseRestartBtn.addEventListener("click", () => {
-            audioEngine.playClick();
-            transitionToLevel(gameState.currentLevel);
-        });
-        pauseLevelsBtn.addEventListener("click", () => {
-            audioEngine.playClick();
-            openLevelSelect(GAME_STATES.PAUSED);
-        });
-        pauseInstructionsBtn.addEventListener("click", () => {
-            audioEngine.playClick();
-            openInstructions(GAME_STATES.PAUSED);
-        });
-        menuBtn.addEventListener("click", () => {
-            audioEngine.playClick();
-            returnToMenu();
-        });
-
-        nextLevelBtn.addEventListener("click", () => {
-            audioEngine.playClick();
-            transitionToLevel(2);
-        });
-        replayBtn.addEventListener("click", () => {
-            audioEngine.playClick();
-            transitionToLevel(gameState.currentLevel);
-        });
-        winLevelsBtn.addEventListener("click", () => {
-            audioEngine.playClick();
-            openLevelSelect(GAME_STATES.MENU);
-        });
-        winMenuBtn.addEventListener("click", () => {
-            audioEngine.playClick();
-            returnToMenu();
-        });
-
-        retryBtn.addEventListener("click", () => {
-            audioEngine.playClick();
-            transitionToLevel(gameState.currentLevel);
-        });
-        failLevelsBtn.addEventListener("click", () => {
-            audioEngine.playClick();
-            openLevelSelect(GAME_STATES.MENU);
-        });
-        failMenuBtn.addEventListener("click", () => {
-            audioEngine.playClick();
-            returnToMenu();
-        });
+        if (menuMusicBtn) menuMusicBtn.addEventListener("click", handleMusicToggle);
+        if (hudMusicBtn) hudMusicBtn.addEventListener("click", handleMusicToggle);
 
         bindTouchControls();
 
