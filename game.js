@@ -2530,6 +2530,9 @@
         drawMirrorPrompts(context);
         drawReceiverFeedback(context);
         drawForegroundFrameAndMotes(context);
+        if (gameState.mode === GAME_STATES.PLAYING && !gameState.puzzleCompleted) {
+            drawHazardDangerVignette(context);
+        }
 
         if (gameState.mode === GAME_STATES.PLAYING) {
             drawLevelObjectiveBanner(context);
@@ -2922,7 +2925,16 @@
 
         if (!shadowHazard.active) {
             const remaining = Math.max(0, HAZARD_CONFIG.shadowDelaySeconds - gameState.elapsedTime);
+            const progress = 1 - remaining / HAZARD_CONFIG.shadowDelaySeconds;
             const pulse = 0.45 + 0.35 * Math.sin(gameState.pulsePhase * 4);
+
+            // Outer converging emergence ring
+            context.strokeStyle = `rgba(165, 90, 245, ${0.25 + progress * 0.55})`;
+            context.lineWidth = 2;
+            context.beginPath();
+            context.arc(shadowHazard.x, shadowHazard.y - 22, 42 - progress * 20, 0, Math.PI * 2);
+            context.stroke();
+
             context.strokeStyle = `rgba(190, 110, 255, ${pulse})`;
             context.lineWidth = 2;
             context.setLineDash([4, 4]);
@@ -3503,6 +3515,42 @@
         context.arc(3.5, -34, 1.4, 0, Math.PI * 2);
         context.fill();
 
+        context.restore();
+    }
+
+    function drawHazardDangerVignette(context) {
+        let danger = 0;
+
+        if (scene.mechanics.hasShadowHazard && shadowHazard.active) {
+            const dist = Math.hypot(player.x - shadowHazard.x, player.y - shadowHazard.y);
+            if (dist < 120) {
+                danger = Math.max(danger, (1 - dist / 120) * 0.45);
+            }
+        }
+
+        if (scene.mechanics.hasCounterweights) {
+            for (const cw of scene.counterweights) {
+                if ((cw.state === "CRACKING" || cw.state === "FALLING") && Math.abs(player.x - cw.x) < 85 && player.y > cw.y) {
+                    danger = Math.max(danger, cw.state === "FALLING" ? 0.5 : 0.28 * cw.crackProgress);
+                }
+            }
+        }
+
+        if (danger <= 0.02) return;
+
+        context.save();
+        const edgeGrad = context.createRadialGradient(
+            CANVAS_WIDTH / 2,
+            CANVAS_HEIGHT / 2,
+            CANVAS_WIDTH * 0.28,
+            CANVAS_WIDTH / 2,
+            CANVAS_HEIGHT / 2,
+            CANVAS_WIDTH * 0.58
+        );
+        edgeGrad.addColorStop(0, "rgba(255, 80, 60, 0)");
+        edgeGrad.addColorStop(1, `rgba(215, 55, 70, ${danger.toFixed(3)})`);
+        context.fillStyle = edgeGrad;
+        context.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
         context.restore();
     }
 
