@@ -3225,6 +3225,17 @@
             context.lineTo(14, 0);
             context.stroke();
 
+            if (mirror.isLit) {
+                const focalFlare = context.createRadialGradient(15, 0, 1, 15, 0, 16);
+                focalFlare.addColorStop(0, "rgba(255, 253, 224, 0.95)");
+                focalFlare.addColorStop(0.5, "rgba(255, 226, 130, 0.45)");
+                focalFlare.addColorStop(1, "rgba(255, 226, 130, 0)");
+                context.fillStyle = focalFlare;
+                context.beginPath();
+                context.arc(15, 0, 16, 0, Math.PI * 2);
+                context.fill();
+            }
+
             context.fillStyle = mirror.isLit ? "#fff6bd" : PALETTE.jadeLight;
             context.beginPath();
             context.arc(15, 0, 3.5, 0, Math.PI * 2);
@@ -3442,10 +3453,13 @@
     }
 
     function drawPlayer(context) {
+        const isIdle = player.isGrounded && Math.abs(player.vx) <= 25;
         const stride = player.isGrounded ? Math.sin(player.walkCycle) : 0.45 * Math.sign(player.vy || 1);
-        const bob = player.isGrounded && Math.abs(player.vx) > 25 ? Math.abs(Math.cos(player.walkCycle)) * 2 : 0;
-        const scaleY = player.squashY;
+        const bob = !isIdle && player.isGrounded ? Math.abs(Math.cos(player.walkCycle)) * 2 : 0;
+        const idleBreath = isIdle ? Math.sin(gameState.pulsePhase * 2) * 0.018 : 0;
+        const scaleY = player.squashY + idleBreath;
         const scaleX = 2 - scaleY;
+        const isBlinking = isIdle && (gameState.pulsePhase % 5.2) > 5.02;
 
         context.save();
         context.translate(player.x, player.y);
@@ -3511,9 +3525,13 @@
         context.fill();
 
         context.fillStyle = "#13221d";
-        context.beginPath();
-        context.arc(3.5, -34, 1.4, 0, Math.PI * 2);
-        context.fill();
+        if (isBlinking) {
+            context.fillRect(2.2, -34.2, 2.8, 1);
+        } else {
+            context.beginPath();
+            context.arc(3.5, -34, 1.4, 0, Math.PI * 2);
+            context.fill();
+        }
 
         context.restore();
     }
