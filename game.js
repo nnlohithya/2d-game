@@ -440,6 +440,7 @@
         currentLevel: 1,
         level: 1,
         score: 0,
+        campaignCarryScore: 0,
         elapsedTime: 0,
         pulsePhase: 0,
 
@@ -902,13 +903,19 @@
     }
 
     function transitionToLevel(levelNumber) {
+        const prevLevel = gameState.currentLevel;
         const targetLevel = LEVEL_CONFIGS[levelNumber] ? levelNumber : 1;
-        const preserveScore = targetLevel > 1 && gameState.mode === GAME_STATES.COMPLETED;
+        const isAdvancing = targetLevel > prevLevel && gameState.mode === GAME_STATES.COMPLETED;
+        if (targetLevel === 1) {
+            gameState.campaignCarryScore = 0;
+        } else if (isAdvancing) {
+            gameState.campaignCarryScore = gameState.score;
+        } else if (targetLevel !== prevLevel) {
+            gameState.campaignCarryScore = 0;
+        }
         gameState.level = targetLevel;
         gameState.currentLevel = targetLevel;
-        if (!preserveScore) {
-            gameState.score = 0;
-        }
+        gameState.score = gameState.campaignCarryScore || 0;
         gameState.elapsedTime = 0;
         gameState.puzzleCompleted = false;
         gameState.gameCompletion.levelCompleted = false;
